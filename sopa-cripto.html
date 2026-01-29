@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sopa de Letras Cripto</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #0b0b0f;
+    color: #f5f5f5;
+    text-align: center;
+  }
+  h1 { color: gold; }
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(10, 35px);
+    gap: 4px;
+    justify-content: center;
+    margin: 20px auto;
+  }
+  .cell {
+    width: 35px;
+    height: 35px;
+    background: #1c1c24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 4px;
+  }
+  .cell.selected { background: gold; color: #000; }
+  .cell.found { background: #2ecc71; color: #000; }
+  #words span {
+    margin: 6px;
+    display: inline-block;
+  }
+  .done { text-decoration: line-through; color: #2ecc71; }
+</style>
+</head>
+
+<body>
+
+<h1>Sopa de Letras – Mundo Cripto</h1>
+
+<div id="grid"></div>
+
+<h3>Palabras</h3>
+<div id="words"></div>
+
+<script>
+const size = 10;
+const words = ["BLOCKCHAIN","WALLET","TOKEN","DAO","NODO","HODL"];
+
+let grid = Array.from({ length: size }, () => Array(size).fill(""));
+let selected = [];
+let foundWords = [];
+
+function placeWord(word) {
+  let placed = false;
+  while (!placed) {
+    const row = Math.floor(Math.random() * size);
+    const col = Math.floor(Math.random() * (size - word.length));
+    let fits = true;
+    for (let i = 0; i < word.length; i++) {
+      if (grid[row][col + i] !== "" && grid[row][col + i] !== word[i]) {
+        fits = false;
+      }
+    }
+    if (fits) {
+      for (let i = 0; i < word.length; i++) {
+        grid[row][col + i] = word[i];
+      }
+      placed = true;
+    }
+  }
+}
+
+words.forEach(placeWord);
+
+// Rellenar vacíos
+for (let r = 0; r < size; r++) {
+  for (let c = 0; c < size; c++) {
+    if (grid[r][c] === "") {
+      grid[r][c] = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+    }
+  }
+}
+
+const gridDiv = document.getElementById("grid");
+
+grid.forEach((row, r) => {
+  row.forEach((letter, c) => {
+    const div = document.createElement("div");
+    div.className = "cell";
+    div.textContent = letter;
+    div.onclick = () => toggleSelect(div, r, c);
+    gridDiv.appendChild(div);
+  });
+});
+
+const wordsDiv = document.getElementById("words");
+words.forEach(w => {
+  const span = document.createElement("span");
+  span.id = w;
+  span.textContent = w;
+  wordsDiv.appendChild(span);
+});
+
+function toggleSelect(cell, r, c) {
+  cell.classList.toggle("selected");
+  selected.push({ cell, r, c });
+  checkWord();
+}
+
+function checkWord() {
+  const word = selected.map(s => s.cell.textContent).join("");
+  if (words.includes(word) && !foundWords.includes(word)) {
+    foundWords.push(word);
+    selected.forEach(s => {
+      s.cell.classList.remove("selected");
+      s.cell.classList.add("found");
+    });
+    document.getElementById(word).classList.add("done");
+  }
+  if (selected.length > 12) resetSelection();
+}
+
+function resetSelection() {
+  selected.forEach(s => s.cell.classList.remove("selected"));
+  selected = [];
+}
+</script>
+
+</body>
+</html>
